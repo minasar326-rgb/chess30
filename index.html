@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#150f1c">
+<title>شطرنج ٣٠ ثانية</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#150f1c; --bg2:#241631; --ink:#f7efff; --dim:#b9a6cc;
+  --gold:#ffd166; --pink:#ff5d8f; --green:#7ae582; --red:#ff5252;
+  --sq1:#f2dcc0; --sq2:#b07d55;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{
+  background:radial-gradient(120% 90% at 50% 0%,#2b1a3d 0%,var(--bg) 55%,#0d0912 100%);
+  color:var(--ink);font-family:"Segoe UI","Tahoma",system-ui,-apple-system,"Noto Sans Arabic",sans-serif;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  user-select:none;-webkit-user-select:none;touch-action:manipulation;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+#app{width:100%;max-width:440px;height:100%;display:flex;flex-direction:column;padding:10px 12px;gap:8px}
+
+/* ---------- top bar ---------- */
+#top{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+#clockWrap{flex:1;background:#2a1c39;border-radius:14px;height:34px;position:relative;overflow:hidden;border:1px solid #3d2b50}
+#clockBar{position:absolute;inset:0;width:100%;background:linear-gradient(90deg,#7ae582,#ffd166 60%,#ff5d8f);transition:width .1s linear;transform-origin:right}
+#clockTxt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;letter-spacing:.5px;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+#mute{width:34px;height:34px;border-radius:12px;border:1px solid #3d2b50;background:#2a1c39;color:var(--ink);font-size:16px;display:grid;place-items:center}
+#mute.off{opacity:.45}
+
+/* ---------- comment bar ---------- */
+#say{
+  flex:0 0 auto;min-height:46px;display:flex;align-items:center;justify-content:center;text-align:center;
+  font-size:14px;line-height:1.35;color:var(--gold);padding:4px 10px;font-weight:700;
+}
+#say.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.86);opacity:.4}60%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+
+/* ---------- opponent strip ---------- */
+.strip{display:flex;align-items:center;gap:6px;min-height:22px;font-size:13px;color:var(--dim);flex:0 0 auto;padding:0 2px}
+.strip b{color:var(--ink);font-weight:700}
+.strip .who{font-size:12px;opacity:.85;white-space:nowrap}
+.taken{font-size:15px;letter-spacing:-1px;opacity:.9}
+
+/* ---------- board ---------- */
+#boardWrap{position:relative;flex:0 0 auto;width:100%;display:flex;justify-content:center}
+#board{
+  direction:ltr;width:min(96vw,420px);aspect-ratio:1/1;display:grid;
+  grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);
+  border-radius:14px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.55),0 0 0 3px #4a3160;
+}
+.sq{position:relative;display:grid;place-items:center;font-size:min(8.4vw,34px);line-height:1;cursor:pointer}
+.sq.l{background:var(--sq1)} .sq.d{background:var(--sq2)}
+.sq .p{position:relative;z-index:2;transition:transform .08s ease;pointer-events:none}
+.sq.w .p{color:#fff;text-shadow:0 0 1px #2a1a12,0 1px 0 #2a1a12,0 -1px 0 #2a1a12,1px 0 0 #2a1a12,-1px 0 0 #2a1a12,0 2px 3px rgba(0,0,0,.45)}
+.sq.b .p{color:#241528;text-shadow:0 0 1px rgba(255,255,255,.55),0 2px 3px rgba(0,0,0,.35)}
+.sq.sel{box-shadow:inset 0 0 0 3px var(--gold)}
+.sq.sel .p{transform:scale(1.14)}
+.sq.hint::after{content:"";position:absolute;width:26%;height:26%;border-radius:50%;background:rgba(35,20,45,.42);z-index:1}
+.sq.hint.cap::after{width:88%;height:88%;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 4px rgba(255,93,143,.85)}
+.sq.last{box-shadow:inset 0 0 0 3px rgba(122,229,130,.55)}
+.sq.flash{animation:flash .4s ease}
+@keyframes flash{0%{background:#ff5d8f}100%{}}
+.sq.danger{box-shadow:inset 0 0 0 4px #ff5252;animation:dng .9s infinite}
+@keyframes dng{0%,100%{box-shadow:inset 0 0 0 4px #ff5252}50%{box-shadow:inset 0 0 0 7px rgba(255,82,82,.35)}}
+.sq.target{box-shadow:inset 0 0 0 4px #7ae582;animation:tgt .9s infinite}
+@keyframes tgt{0%,100%{box-shadow:inset 0 0 0 4px #7ae582}50%{box-shadow:inset 0 0 0 7px rgba(122,229,130,.35)}}
+.sq.shake{animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+/* ---------- floating emoji ---------- */
+.fx{position:absolute;font-size:20px;pointer-events:none;z-index:9;animation:fly .9s ease-out forwards}
+@keyframes fly{0%{transform:translate(0,0) scale(.7);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.35);opacity:0}}
+
+/* ---------- footer ---------- */
+#foot{flex:1 1 auto;display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-height:0;padding:2px 0 6px}
+#stats{display:flex;gap:8px;font-size:12px;color:var(--dim);justify-content:center;flex-wrap:wrap}
+#tagline{text-align:center;font-size:12px;color:#7f6b93;line-height:1.5}
+#stats span{background:#2a1c39;border:1px solid #3d2b50;border-radius:999px;padding:3px 9px}
+#stats b{color:var(--ink)}
+
+/* ---------- overlays ---------- */
+.overlay{
+  position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:22px;text-align:center;background:rgba(12,8,17,.92);backdrop-filter:blur(6px);
+}
+.overlay.hidden{display:none}
+.card{width:100%;max-width:360px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.big{font-size:54px;line-height:1}
+h1{font-size:26px;margin:0;font-weight:900;letter-spacing:.3px}
+h2{font-size:22px;margin:0;font-weight:900}
+.sub{font-size:14px;color:var(--dim);line-height:1.6;margin:0}
+.rules{background:#241631;border:1px solid #3d2b50;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.85;color:#e6d8f5;text-align:right;width:100%}
+.rules b{color:var(--gold)}
+button.main{
+  width:100%;padding:15px;border:0;border-radius:16px;font-size:18px;font-weight:900;font-family:inherit;
+  background:linear-gradient(180deg,#ffd166,#ff9f1c);color:#2a1400;box-shadow:0 6px 0 #b26a00;transition:transform .06s;
+}
+button.main:active{transform:translateY(3px);box-shadow:0 3px 0 #b26a00}
+button.ghost{
+  width:100%;padding:12px;border-radius:14px;border:1px solid #4a3160;background:#241631;color:var(--ink);
+  font-size:14px;font-weight:700;font-family:inherit;
+}
+#endStats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-size:13px;color:var(--dim)}
+#endStats div{background:#241631;border:1px solid #3d2b50;border-radius:12px;padding:7px 12px;text-align:center}
+#endStats b{display:block;color:var(--ink);font-size:17px;margin-top:2px}
+#rating{font-size:15px;color:var(--gold);font-weight:800}
+.tag{font-size:11px;color:#7f6b93;letter-spacing:.4px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <button id="mute" aria-label="صوت">🔊</button>
+    <div id="clockWrap"><div id="clockBar"></div><div id="clockTxt">30.0</div></div>
+  </div>
+
+  <div id="say">استعد… ٣٠ ثانية بس وخلاص</div>
+
+  <div class="strip"><span class="who">اللاعب الدولي 🌍</span><span class="taken" id="aiTaken"></span></div>
+
+  <div id="boardWrap"><div id="board"></div></div>
+
+  <div class="strip"><span class="who">إنت</span><span style="font-size:12px">— أكلت</span><b id="myCaps">0</b><span class="taken" id="meTaken"></span></div>
+
+  <div id="foot">
+    <div id="stats">
+      <span>نقلات: <b id="stMoves">0</b></span>
+      <span>أكل: <b id="stCaps">0</b></span>
+      <span>أحسن: <b id="stBest">0</b></span>
+    </div>
+    <div id="tagline">🎯 اللي ياكل الشاه يكسب<br><span style="opacity:.7">مفيش كش ملك ولا كلام من ده</span></div>
+  </div>
+</div>
+
+<!-- ================= INTRO ================= -->
+<div class="overlay" id="intro">
+  <div class="card">
+    <div class="big">♟️😂</div>
+    <h1>شطرنج ٣٠ ثانية</h1>
+    <p class="sub">اللعبة اللي بتاخد ساعة… في نص دقيقة.<br>زي اللاعبين الدوليين في الريل بالظبط.</p>
+    <div class="rules">
+      <b>١.</b> عندك <b>٣٠ ثانية</b> بس للماتش كله.<br>
+      <b>٢.</b> مفيش وقت تفكر — لو سكتت ٣ ثواني هحركلك أنا وأهزقك.<br>
+      <b>٣.</b> كل أكلة تتحسبلك.. والساعة مش بتقف لحد 🕐<br>
+      <b>٤.</b> مفيش كش ملك ولا كلام من ده. اللي ياكل <b>الشاه</b> يكسب.
+    </div>
+    <button class="main" id="startBtn">يلا بينا 🏁</button>
+    <div class="tag">دوس على القطعة، وبعدها دوس على المربع</div>
+  </div>
+</div>
+
+<!-- ================= END ================= -->
+<div class="overlay hidden" id="end">
+  <div class="card">
+    <div class="big" id="endEmoji">🏆</div>
+    <h2 id="endTitle">كسبت!</h2>
+    <p class="sub" id="endLine"></p>
+    <div id="rating"></div>
+    <div id="endStats">
+      <div>نقلات<b id="eMoves">0</b></div>
+      <div>أكلات<b id="eCaps">0</b></div>
+      <div>وقت فاضل<b id="eTime">0</b></div>
+    </div>
+    <button class="main" id="againBtn">تاني يا بطل 🔁</button>
+    <button class="ghost" id="shareBtn">ابعت اللعبة لصاحبك 😂</button>
+  </div>
+</div>
+
+<script>
+const GLYPH={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+const START="rnbqkbnrpppppppp................................PPPPPPPPRNBQKBNR";
+const TOTAL=30000, IDLE_LIMIT=3000;
+
+const CM={
+  playerCap:["أكل! ومفيش وقت تحتفل 🍽️","خدها منك يا معلم 💥","الشاه بتترعش 😬","ده مش أكل، ده سرقة 🥷","أكل! استمر 🔥"],
+  aiCap:["اللاعب الدولي أكل حاجة 🌍😂","آه.. دي وجعت 🤕","خدت القطعة وإنت بتفكر 😴","ما تقلقش، هو مش فاهم هو بيعمل إيه","ده رد عشوائي بس شكله محترف"],
+  idle:["مش عارف تلعب؟ خد دي وأنا مشغول 😤","٣ ثواني سكوت.. حركتلك أنا 🫡","فكرت كتير يا نجم، حركتلك","اللاعبين الدوليين مش بيسكتوا كده 😂"],
+  illegal:["مش كده يا بطل 🙄","القطعة دي مش بتمشي كده","إيه ده؟ 🤨","دي نقلة من لعبة تانية"],
+  random:["اللاعب الدولي بيلعب عشوائي وبيعملك فيها شغل 😎","الشطرنج مش محتاج تفكير، محتاج نت سريع ⚡","لو فكرت ثانية هتخسر ⏱️","اللاعب الدولي مش بيفكر.. بيهز إيده بس","دي مش شطرنج، دي تمرين قلب 🫀","القطعة اللي تطير مش بترجع 🪂"],
+  start:["يلا! حرّك بسرعة 🏁","٣٠ ثانية.. يلا 🔥","ابدأ قبل ما يفكر 🤣"]
+};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+const S={started:false,board:[],sel:-1,hints:new Set(),last:[],turn:'w',running:false,timeLeft:TOTAL,
+  lastTs:0,idleAt:0,moves:0,aiMoves:0,caps:0,takenByMe:[],takenByAi:[],lastSayAt:0,paused:false,startedAt:0};
+
+const boardEl=document.getElementById('board');
+const sqEls=[];
+for(let i=0;i<64;i++){const d=document.createElement('div');d.className='sq';d.dataset.i=i;boardEl.appendChild(d);sqEls.push(d);}
+
+/* ---------- audio ---------- */
+let AC=null,muted=false;
+function ensureAudio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();}
+function beep(freq,dur,vol,type){
+  if(muted||!AC)return;
+  try{
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.type=type||'square';o.frequency.value=freq;
+    o.connect(g);g.connect(AC.destination);
+    const t=AC.currentTime;
+    g.gain.setValueAtTime(vol,t);
+    g.gain.exponentialRampToValueAtTime(0.0008,t+dur+0.04);
+    o.start(t);o.stop(t+dur+0.06);
+  }catch(e){}
+}
+function jingle(good){
+  const notes=good?[523,659,784,1046]:[440,392,330,247];
+  notes.forEach((f,k)=>setTimeout(()=>beep(f,0.14,0.12,'triangle'),k*130));
+}
+function vib(p){try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}}
+
+/* ---------- helpers ---------- */
+const inb=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
+function say(t){const el=document.getElementById('say');el.textContent=t;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');S.lastSayAt=performance.now();}
+function flash(i){const el=sqEls[i];el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),420);}
+
+function burst(i){
+  const wrap=document.getElementById('boardWrap');
+  const r=sqEls[i].getBoundingClientRect(), w=wrap.getBoundingClientRect();
+  const x=r.left-w.left+r.width/2, y=r.top-w.top+r.height/2;
+  const em=['💥','😵','😂','🤯','🔥','💀'][Math.floor(Math.random()*6)];
+  for(let k=0;k<4;k++){
+    const s=document.createElement('span');s.className='fx';s.textContent=em;
+    s.style.left=(x-10)+'px';s.style.top=(y-10)+'px';
+    s.style.setProperty('--dx',((Math.random()-.5)*100)+'px');
+    s.style.setProperty('--dy',(-30-Math.random()*70)+'px');
+    wrap.appendChild(s);
+    setTimeout(()=>s.remove(),950);
+  }
+}
+
+/* ---------- move generation (no check rules: king capture wins) ---------- */
+function genMoves(i){
+  const bd=S.board,p=bd[i];
+  if(!p)return [];
+  const white=p===p.toUpperCase(), t=p.toLowerCase(), r=i>>3, c=i&7, out=[];
+  const isEmpty=j=>!bd[j];
+  const isEnemy=j=>{const q=bd[j];return !!q&&(q===q.toUpperCase())!==white;};
+  if(t==='p'){
+    const dir=white?-1:1, start=white?6:1, r1=r+dir;
+    if(inb(r1,c)&&isEmpty(r1*8+c)){
+      out.push(r1*8+c);
+      const r2=r+2*dir;
+      if(r===start&&isEmpty(r2*8+c))out.push(r2*8+c);
+    }
+    for(const dc of[-1,1]){
+      const rr=r+dir,cc=c+dc;
+      if(inb(rr,cc)&&isEnemy(rr*8+cc))out.push(rr*8+cc);
+    }
+    return out;
+  }
+  if(t==='n'){
+    for(const [dr,dc] of [[1,2],[2,1],[2,-1],[1,-2],[-1,-2],[-2,-1],[-2,1],[-1,2]]){
+      const rr=r+dr,cc=c+dc;
+      if(!inb(rr,cc))continue;
+      const j=rr*8+cc;
+      if(isEmpty(j)||isEnemy(j))out.push(j);
+    }
+    return out;
+  }
+  const dirs = t==='b'?[[1,1],[1,-1],[-1,1],[-1,-1]]
+            : t==='r'?[[1,0],[-1,0],[0,1],[0,-1]]
+            : [[1,1],[1,-1],[-1,1],[-1,-1],[1,0],[-1,0],[0,1],[0,-1]];
+  const step=t==='k'?1:7;
+  for(const [dr,dc] of dirs){
+    for(let s=1;s<=step;s++){
+      const rr=r+dr*s,cc=c+dc*s;
+      if(!inb(rr,cc))break;
+      const j=rr*8+cc;
+      if(isEmpty(j))out.push(j);
+      else{if(isEnemy(j))out.push(j);break;}
+    }
+  }
+  return out;
+}
+
+/* ---------- render ---------- */
+function attackedBy(target,lowerColor){
+  for(let i=0;i<64;i++){
+    const p=S.board[i];
+    if(!p)continue;
+    const white=p===p.toUpperCase();
+    if((lowerColor==='b')===white)continue;
+    if(genMoves(i).includes(target))return true;
+  }
+  return false;
+}
+function threats(){
+  const wk=S.board.indexOf('K'), bk=S.board.indexOf('k');
+  const wDanger = wk>=0 && attackedBy(wk,'b');
+  const bTarget = bk>=0 && attackedBy(bk,'w');
+  if(bTarget&&!S.wasTarget&&S.running){say('🎯 الشاه بتاعه في متناولك! اضرب');beep(880,0.06,0.08,'sine');}
+  else if(wDanger&&!S.wasDanger&&S.running){say('⚠️ شاهك في خطر! اجرى');beep(220,0.1,0.1,'sawtooth');vib(30);}
+  S.wasDanger=wDanger;S.wasTarget=bTarget;
+  return {wk,bk,wDanger,bTarget};
+}
+
+function render(){
+  const th=S.running?threats():{wk:-1,bk:-1};
+  for(let i=0;i<64;i++){
+    const el=sqEls[i],p=S.board[i],r=i>>3,c=i&7;
+    el.className='sq '+(((r+c)%2)?'d':'l');
+    if(S.last[0]===i||S.last[1]===i)el.classList.add('last');
+    if(S.sel===i)el.classList.add('sel');
+    if(S.hints.has(i)){el.classList.add('hint');if(p)el.classList.add('cap');}
+    if(i===th.wk&&th.wDanger)el.classList.add('danger');
+    if(i===th.bk&&th.bTarget)el.classList.add('target');
+    el.textContent='';
+    if(p){
+      const sp=document.createElement('span');
+      sp.className='p';sp.textContent=GLYPH[p.toLowerCase()];
+      el.appendChild(sp);
+      el.classList.add(p===p.toUpperCase()?'w':'b');
+    }
+  }
+}
+
+function updateHUD(){
+  const pct=Math.max(0,S.timeLeft/TOTAL*100);
+  const bar=document.getElementById('clockBar');
+  bar.style.width=pct+'%';
+  const sec=Math.max(0,S.timeLeft/1000);
+  const txt=document.getElementById('clockTxt');
+  txt.textContent=sec.toFixed(1);
+  txt.style.color = sec<=6 ? '#fff' : '#2a1400';
+  document.getElementById('stMoves').textContent=S.moves;
+  document.getElementById('stCaps').textContent=S.caps;
+  document.getElementById('stBest').textContent=best();
+  document.getElementById('myCaps').textContent=S.caps;
+  document.getElementById('meTaken').textContent=S.takenByMe.map(x=>GLYPH[x.toLowerCase()]).join('');
+  document.getElementById('aiTaken').textContent=S.takenByAi.map(x=>GLYPH[x.toLowerCase()]).join('');
+}
+function best(){try{return +(localStorage.getItem('c30best')||0);}catch(e){return 0;}}
+function setBest(v){try{if(v>best())localStorage.setItem('c30best',v);}catch(e){}}
+
+/* ---------- input ---------- */
+boardEl.addEventListener('click',e=>{
+  const el=e.target.closest('.sq');
+  if(!el)return;
+  tap(+el.dataset.i);
+});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+
+function tap(i){
+  if(!S.running||S.turn!=='w'||S.paused)return;
+  if(!S.started){S.started=true;S.lastTs=performance.now();}
+  S.idleAt=performance.now();
+  const p=S.board[i];
+  if(S.sel>=0&&S.hints.has(i)){doMove(S.sel,i,true);return;}
+  if(p&&p===p.toUpperCase()){
+    S.sel=i;S.hints=new Set(genMoves(i));render();beep(560,0.03,0.05,'sine');return;
+  }
+  if(S.sel>=0){
+    const hadPiece=!!p;
+    S.sel=-1;S.hints=new Set();render();
+    if(hadPiece)say(pick(CM.illegal));
+  }
+}
+
+/* ---------- moves ---------- */
+function doMove(from,to,byPlayer){
+  const piece=S.board[from],target=S.board[to];
+  S.board[to]=piece;S.board[from]='';
+  if(piece.toLowerCase()==='p'&&((to>>3)===0||(to>>3)===7))S.board[to]=byPlayer?'Q':'q';
+  S.last=[from,to];S.sel=-1;S.hints=new Set();
+  if(byPlayer)S.moves++;else S.aiMoves++;
+  if(target){
+    flash(to);burst(to);
+    if(byPlayer){
+      S.caps++;S.takenByMe.push(target);
+      beep(780,0.07,0.12,'square');vib(18);say(pick(CM.playerCap));
+    }else{
+      S.takenByAi.push(target);
+      beep(170,0.13,0.16,'sawtooth');vib([25,40,25]);say(pick(CM.aiCap));
+    }
+  }else if(byPlayer){
+    beep(430,0.025,0.035,'sine');
+  }
+  render();updateHUD();
+  if(target==='k'){end('win');return;}
+  if(target==='K'){end('lose');return;}
+  if(byPlayer){
+    S.turn='b';
+    setTimeout(aiPlay,190+Math.random()*170);
+  }else{
+    S.turn='w';S.idleAt=performance.now();
+    if(playerMoves().length===0){end('stuck');}
+  }
+}
+
+function playerMoves(){
+  const out=[];
+  for(let i=0;i<64;i++){
+    const p=S.board[i];
+    if(p&&p===p.toUpperCase())for(const j of genMoves(i))out.push([i,j]);
+  }
+  return out;
+}
+
+function aiPlay(){
+  if(!S.running)return;
+  const moves=[];
+  for(let i=0;i<64;i++){
+    const p=S.board[i];
+    if(p&&p===p.toLowerCase())for(const j of genMoves(i))moves.push([i,j]);
+  }
+  if(!moves.length){end('aistuck');return;}
+  const kingCap=moves.find(m=>S.board[m[1]]==='K');
+  let mv;
+  if(kingCap)mv=kingCap;
+  else{
+    const caps=moves.filter(m=>S.board[m[1]]);
+    mv=(caps.length&&Math.random()<0.55)?pick(caps):pick(moves);
+  }
+  doMove(mv[0],mv[1],false);
+}
+
+function autoPlay(){
+  if(!S.started){S.started=true;S.lastTs=performance.now();}
+  const moves=playerMoves();
+  if(!moves.length){end('stuck');return;}
+  const caps=moves.filter(m=>S.board[m[1]]);
+  const mv=(caps.length&&Math.random()<0.5)?pick(caps):pick(moves);
+  say(pick(CM.idle));
+  doMove(mv[0],mv[1],true);
+}
+
+/* ---------- clock ---------- */
+let loopId=null;
+function tick(){
+  if(!S.running)return;
+  const now=performance.now();
+  if(S.paused||!S.started){S.lastTs=now;return;}
+  const dt=now-S.lastTs;S.lastTs=now;
+  S.timeLeft-=dt;
+  if(S.timeLeft<=0){S.timeLeft=0;updateHUD();end('time');return;}
+  updateHUD();
+  if(S.turn==='w'&&now-S.idleAt>IDLE_LIMIT&&S.sel<0)autoPlay();
+  else if(now-S.lastSayAt>3800&&S.turn==='w')say(pick(CM.random));
+}
+document.addEventListener('visibilitychange',()=>{S.paused=document.hidden;});
+
+/* ---------- flow ---------- */
+function resetGame(){
+  S.board=START.split('').map(ch=>ch==='.'?'':ch);S.sel=-1;S.hints=new Set();S.last=[];
+  S.turn='w';S.timeLeft=TOTAL;S.moves=0;S.aiMoves=0;S.caps=0;
+  S.takenByMe=[];S.takenByAi=[];S.paused=false;S.lastSayAt=0;S.wasDanger=false;S.wasTarget=false;S.started=false;
+  render();updateHUD();
+}
+
+function startGame(){
+  ensureAudio();
+  resetGame();
+  document.getElementById('intro').classList.add('hidden');
+  document.getElementById('end').classList.add('hidden');
+  S.running=true;S.started=false;
+  S.lastTs=performance.now();S.idleAt=performance.now();S.startedAt=performance.now();
+  say(pick(CM.start));
+  beep(660,0.06,0.1,'triangle');
+  clearInterval(loopId);
+  loopId=setInterval(tick,80);
+}
+
+function end(kind){
+  if(!S.running)return;
+  S.running=false;
+  clearInterval(loopId);
+  const left=Math.max(0,Math.round(S.timeLeft/1000));
+  const score=S.caps*10+left;
+  setBest(score);
+  const E=document.getElementById('endEmoji'),T=document.getElementById('endTitle'),
+        L=document.getElementById('endLine'),R=document.getElementById('rating');
+  let emoji='🏆',title='',line='',rating='';
+  if(kind==='win'){
+    emoji='🏆';title='كسبت! الشاه وقعت';
+    line='أكلت الشاه وفاضلك '+left+' ثانية. ده مش شطرنج، ده سرعة نت 😎';
+    rating=left>8?'لاعب دولي رسمي 🌍':'لاعب محلي.. بس سريع ⚡';
+    jingle(true);vib([40,60,40,60,80]);
+  }else if(kind==='lose'){
+    emoji='😭';title='الشاه بتاعتك اتاكلت';
+    line='اللاعب الدولي شافك جاي. طبعاً هو مش شايف حاجة، هو بيلعب عشوائي 😂';
+    rating=S.caps>=3?'مش بطال.. بس محترم':'مبتدئ في الشارع';
+    jingle(false);vib([80,50,80]);
+  }else if(kind==='time'){
+    emoji='⏰';title='خلص الوقت';
+    line='٣٠ ثانية خلصوا وإنت بتفكر في أول نقلة. الشطرنج مش للتفكير يا معلم 😴';
+    rating=S.caps>=3?'كان قريب.. بس لأ':'محضر خير بس';
+    jingle(false);vib([80,50,80]);
+  }else if(kind==='stuck'){
+    emoji='🤐';title='مفيش نقلة';
+    line='كل قطعك اتقفلت. حتى اللاعب الدولي مش عارف يعمل إيه 😅';
+    rating='محاصر';jingle(false);
+  }else{
+    emoji='🤣';title='اللاعب الدولي اتشل';
+    line='ملقاش نقلة يلعبها. فوز تقني يا معلم، اتحسبلك 🏅';
+    rating='فايز بالغياب';jingle(true);
+  }
+  E.textContent=emoji;T.textContent=title;L.textContent=line;R.textContent=rating;
+  document.getElementById('eMoves').textContent=S.moves;
+  document.getElementById('eCaps').textContent=S.caps;
+  document.getElementById('eTime').textContent=left+'ث';
+  document.getElementById('end').classList.remove('hidden');
+}
+
+document.getElementById('startBtn').addEventListener('click',startGame);
+document.getElementById('againBtn').addEventListener('click',startGame);
+document.getElementById('mute').addEventListener('click',e=>{
+  muted=!muted;
+  e.currentTarget.textContent=muted?'🔇':'🔊';
+  e.currentTarget.classList.toggle('off',muted);
+  if(!muted)ensureAudio();
+});
+document.getElementById('shareBtn').addEventListener('click',async()=>{
+  const url=location.href.split('?')[0];
+  const txt='شطرنج ٣٠ ثانية ♟️😂 جرب تكسب اللاعب الدولي: '+url;
+  try{
+    if(navigator.share){await navigator.share({title:'شطرنج ٣٠ ثانية',text:txt,url});}
+    else{await navigator.clipboard.writeText(txt);alert('اتنسخ اللينك ✅');}
+  }catch(e){}
+});
+
+/* ---------- boot ---------- */
+resetGame();
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>

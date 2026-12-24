@@ -1,0 +1,15 @@
+{
+  "name": "شطرنج ٣٠ ثانية",
+  "short_name": "شطرنج ٣٠",
+  "description": "شطرنج بس في ٣٠ ثانية. اللي ياكل الشاه يكسب.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#150f1c",
+  "theme_color": "#150f1c",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}

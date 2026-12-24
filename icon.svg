@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#150f1c"/>
+  <rect x="72" y="72" width="368" height="368" rx="28" fill="#b07d55"/>
+  <g fill="#f2dcc0">
+    <rect x="72" y="72" width="46" height="46"/><rect x="164" y="72" width="46" height="46"/>
+    <rect x="256" y="72" width="46" height="46"/><rect x="348" y="72" width="46" height="46"/>
+    <rect x="118" y="118" width="46" height="46"/><rect x="210" y="118" width="46" height="46"/>
+    <rect x="302" y="118" width="46" height="46"/><rect x="394" y="118" width="46" height="46"/>
+  </g>
+  <text x="256" y="392" font-size="260" text-anchor="middle" fill="#fff" stroke="#241528" stroke-width="8" font-family="serif">♚</text>
+</svg>

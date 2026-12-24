@@ -172,7 +172,7 @@ button.ghost{width:100%;padding:12px;border-radius:14px;border:1px solid #4a3160
 const GLYPH={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
 const START="rnbqkbnrpppppppp................................PPPPPPPPRNBQKBNR";
 const TOTAL=60000;
-const CD={p:340,n:430,b:500,r:540,q:640,k:720};   // ms of rest after a piece moves
+const CD={p:340,n:430,b:500,r:540,q:640,k:420};   // ms of rest after a piece moves
 const VAL={p:1,n:3,b:3,r:5,q:9,k:1000};
 
 const CM={
@@ -398,6 +398,8 @@ function doMove(from,to,byPlayer){
   }else{
     beep(byPlayer?470:300,0.022,byPlayer?0.04:0.025,'sine');
   }
+  const bk2=S.board.indexOf('k');
+  S.aiUrgent = bk2>=0 && attackedBy(bk2,'w');
   render();updateHUD();
   if(target==='k'){end('win');return;}
   if(target==='K'){end('lose');return;}
@@ -438,6 +440,14 @@ function tap(i){
 }
 
 /* ---------- computer ---------- */
+function kingSafeAfter(f,t){
+  const pc=S.board[f],tg=S.board[t];
+  S.board[t]=pc;S.board[f]='';
+  const bk=S.board.indexOf('k');
+  const bad=bk>=0&&attackedBy(bk,'w');
+  S.board[f]=pc;S.board[t]=tg;
+  return !bad;
+}
 function chooseAi(avail){
   const wk=S.board.indexOf('K'),bk=S.board.indexOf('k');
   // ١) شاهك مكشوف؟ خده فورًا
@@ -464,17 +474,19 @@ function chooseAi(avail){
     if(wk>=0)sc+=(7-cheb(t,wk))*0.9;
     if(Math.random()<0.5&&attackedBy(t,'w'))sc-=12;
     if(t===bk&&attackedBy(t,'w'))sc-=25;
+    if(!attackedBy(bk,'w')&&!kingSafeAfter(f,t))sc-=45;
     if(sc>bestSc){bestSc=sc;bestMove=[f,t];}
   }
   return bestMove||pick(avail);
 }
 function aiStep(now){
+  if(S.aiUrgent&&now<S.aiNext)S.aiNext=now+130;   // شاهه في خطر؟ يرد فورًا
   if(now<S.aiNext)return;
   const avail=allMoves('b').filter(m=>S.ready[m[0]]<=now);
   if(!avail.length){S.aiNext=now+150;return;}
   const mv=chooseAi(avail);
   doMove(mv[0],mv[1],false);
-  S.aiNext=now+900+Math.random()*700;
+  S.aiNext=now+650+Math.random()*450;
 }
 
 /* ---------- loop ---------- */

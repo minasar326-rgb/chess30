@@ -1,4 +1,4 @@
-const C='c30-v2';
+const C='c30-v3';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',e=>{
   e.waitUntil((async()=>{

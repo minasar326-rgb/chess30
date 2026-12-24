@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#150f1c">
-<title>شطرنج ٣٠ ثانية</title>
+<title>شطرنج لحظي — مفيش أدوار</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
 :root{
-  --bg:#150f1c; --bg2:#241631; --ink:#f7efff; --dim:#b9a6cc;
+  --bg:#150f1c; --ink:#f7efff; --dim:#b9a6cc;
   --gold:#ffd166; --pink:#ff5d8f; --green:#7ae582; --red:#ff5252;
   --sq1:#f2dcc0; --sq2:#b07d55;
 }
@@ -22,38 +22,38 @@ body{
   user-select:none;-webkit-user-select:none;touch-action:manipulation;
   padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
 }
-#app{width:100%;max-width:440px;height:100%;display:flex;flex-direction:column;padding:10px 12px;gap:8px}
+#app{width:100%;max-width:440px;height:100%;display:flex;flex-direction:column;padding:10px 12px;gap:6px}
 
-/* ---------- top bar ---------- */
+/* top bar */
 #top{display:flex;align-items:center;gap:8px;flex:0 0 auto}
 #clockWrap{flex:1;background:#2a1c39;border-radius:14px;height:34px;position:relative;overflow:hidden;border:1px solid #3d2b50}
-#clockBar{position:absolute;inset:0;width:100%;background:linear-gradient(90deg,#7ae582,#ffd166 60%,#ff5d8f);transition:width .1s linear;transform-origin:right}
-#clockTxt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;letter-spacing:.5px;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+#clockBar{position:absolute;inset:0;width:100%;background:linear-gradient(90deg,#7ae582,#ffd166 60%,#ff5d8f);transition:width .12s linear}
+#clockTxt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;text-shadow:0 1px 3px rgba(0,0,0,.55)}
 #mute{width:34px;height:34px;border-radius:12px;border:1px solid #3d2b50;background:#2a1c39;color:var(--ink);font-size:16px;display:grid;place-items:center}
 #mute.off{opacity:.45}
 
-/* ---------- comment bar ---------- */
-#say{
-  flex:0 0 auto;min-height:46px;display:flex;align-items:center;justify-content:center;text-align:center;
-  font-size:14px;line-height:1.35;color:var(--gold);padding:4px 10px;font-weight:700;
-}
+/* comment bar */
+#say{flex:0 0 auto;min-height:42px;display:flex;align-items:center;justify-content:center;text-align:center;
+  font-size:14px;line-height:1.3;color:var(--gold);padding:2px 10px;font-weight:700}
 #say.pop{animation:pop .35s ease}
-@keyframes pop{0%{transform:scale(.86);opacity:.4}60%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@keyframes pop{0%{transform:scale(.88);opacity:.4}60%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
 
-/* ---------- opponent strip ---------- */
+/* strips */
 .strip{display:flex;align-items:center;gap:6px;min-height:22px;font-size:13px;color:var(--dim);flex:0 0 auto;padding:0 2px}
 .strip b{color:var(--ink);font-weight:700}
-.strip .who{font-size:12px;opacity:.85;white-space:nowrap}
+.strip .who{font-size:12px;opacity:.9;white-space:nowrap}
 .taken{font-size:15px;letter-spacing:-1px;opacity:.9}
+.live{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red);animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
 
-/* ---------- board ---------- */
+/* board */
 #boardWrap{position:relative;flex:0 0 auto;width:100%;display:flex;justify-content:center}
 #board{
   direction:ltr;width:min(96vw,420px);aspect-ratio:1/1;display:grid;
   grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);
   border-radius:14px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.55),0 0 0 3px #4a3160;
 }
-.sq{position:relative;display:grid;place-items:center;font-size:min(8.4vw,34px);line-height:1;cursor:pointer}
+.sq{position:relative;display:grid;place-items:center;font-size:min(8.4vw,34px);line-height:1;cursor:pointer;overflow:hidden}
 .sq.l{background:var(--sq1)} .sq.d{background:var(--sq2)}
 .sq .p{position:relative;z-index:2;transition:transform .08s ease;pointer-events:none}
 .sq.w .p{color:#fff;text-shadow:0 0 1px #2a1a12,0 1px 0 #2a1a12,0 -1px 0 #2a1a12,1px 0 0 #2a1a12,-1px 0 0 #2a1a12,0 2px 3px rgba(0,0,0,.45)}
@@ -62,49 +62,46 @@ body{
 .sq.sel .p{transform:scale(1.14)}
 .sq.hint::after{content:"";position:absolute;width:26%;height:26%;border-radius:50%;background:rgba(35,20,45,.42);z-index:1}
 .sq.hint.cap::after{width:88%;height:88%;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 4px rgba(255,93,143,.85)}
-.sq.last{box-shadow:inset 0 0 0 3px rgba(122,229,130,.55)}
+.sq.last{box-shadow:inset 0 0 0 3px rgba(122,229,130,.5)}
+.sq.ailast{box-shadow:inset 0 0 0 3px rgba(255,93,143,.55)}
 .sq.flash{animation:flash .4s ease}
 @keyframes flash{0%{background:#ff5d8f}100%{}}
-.sq.danger{box-shadow:inset 0 0 0 4px #ff5252;animation:dng .9s infinite}
-@keyframes dng{0%,100%{box-shadow:inset 0 0 0 4px #ff5252}50%{box-shadow:inset 0 0 0 7px rgba(255,82,82,.35)}}
-.sq.target{box-shadow:inset 0 0 0 4px #7ae582;animation:tgt .9s infinite}
-@keyframes tgt{0%,100%{box-shadow:inset 0 0 0 4px #7ae582}50%{box-shadow:inset 0 0 0 7px rgba(122,229,130,.35)}}
 .sq.shake{animation:shake .3s}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.sq.cool .p{opacity:.4}
+.sq .cd{position:absolute;left:0;bottom:0;height:4px;width:100%;background:rgba(255,209,102,.85);transform-origin:left;z-index:3;transform:scaleX(0)}
+.sq.danger{box-shadow:inset 0 0 0 4px #ff5252;animation:dng .8s infinite}
+@keyframes dng{0%,100%{box-shadow:inset 0 0 0 4px #ff5252}50%{box-shadow:inset 0 0 0 8px rgba(255,82,82,.35)}}
+.sq.target{box-shadow:inset 0 0 0 4px #7ae582;animation:tgt .8s infinite}
+@keyframes tgt{0%,100%{box-shadow:inset 0 0 0 4px #7ae582}50%{box-shadow:inset 0 0 0 8px rgba(122,229,130,.35)}}
 
-/* ---------- floating emoji ---------- */
+/* floating emoji */
 .fx{position:absolute;font-size:20px;pointer-events:none;z-index:9;animation:fly .9s ease-out forwards}
 @keyframes fly{0%{transform:translate(0,0) scale(.7);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.35);opacity:0}}
 
-/* ---------- footer ---------- */
+/* footer */
 #foot{flex:1 1 auto;display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-height:0;padding:2px 0 6px}
 #stats{display:flex;gap:8px;font-size:12px;color:var(--dim);justify-content:center;flex-wrap:wrap}
-#tagline{text-align:center;font-size:12px;color:#7f6b93;line-height:1.5}
 #stats span{background:#2a1c39;border:1px solid #3d2b50;border-radius:999px;padding:3px 9px}
 #stats b{color:var(--ink)}
+#tagline{text-align:center;font-size:12px;color:#7f6b93;line-height:1.5}
 
-/* ---------- overlays ---------- */
-.overlay{
-  position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  padding:22px;text-align:center;background:rgba(12,8,17,.92);backdrop-filter:blur(6px);
-}
+/* overlays */
+.overlay{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:22px;text-align:center;background:rgba(12,8,17,.93);backdrop-filter:blur(6px)}
 .overlay.hidden{display:none}
-.card{width:100%;max-width:360px;display:flex;flex-direction:column;align-items:center;gap:12px}
-.big{font-size:54px;line-height:1}
-h1{font-size:26px;margin:0;font-weight:900;letter-spacing:.3px}
+.card{width:100%;max-width:360px;display:flex;flex-direction:column;align-items:center;gap:11px}
+.big{font-size:52px;line-height:1}
+h1{font-size:25px;margin:0;font-weight:900;letter-spacing:.3px}
 h2{font-size:22px;margin:0;font-weight:900}
 .sub{font-size:14px;color:var(--dim);line-height:1.6;margin:0}
-.rules{background:#241631;border:1px solid #3d2b50;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.85;color:#e6d8f5;text-align:right;width:100%}
+.rules{background:#241631;border:1px solid #3d2b50;border-radius:14px;padding:11px 14px;font-size:13px;line-height:1.8;color:#e6d8f5;text-align:right;width:100%}
 .rules b{color:var(--gold)}
-button.main{
-  width:100%;padding:15px;border:0;border-radius:16px;font-size:18px;font-weight:900;font-family:inherit;
-  background:linear-gradient(180deg,#ffd166,#ff9f1c);color:#2a1400;box-shadow:0 6px 0 #b26a00;transition:transform .06s;
-}
+button.main{width:100%;padding:15px;border:0;border-radius:16px;font-size:18px;font-weight:900;font-family:inherit;
+  background:linear-gradient(180deg,#ffd166,#ff9f1c);color:#2a1400;box-shadow:0 6px 0 #b26a00;transition:transform .06s}
 button.main:active{transform:translateY(3px);box-shadow:0 3px 0 #b26a00}
-button.ghost{
-  width:100%;padding:12px;border-radius:14px;border:1px solid #4a3160;background:#241631;color:var(--ink);
-  font-size:14px;font-weight:700;font-family:inherit;
-}
+button.ghost{width:100%;padding:12px;border-radius:14px;border:1px solid #4a3160;background:#241631;color:var(--ink);
+  font-size:14px;font-weight:700;font-family:inherit}
 #endStats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-size:13px;color:var(--dim)}
 #endStats div{background:#241631;border:1px solid #3d2b50;border-radius:12px;padding:7px 12px;text-align:center}
 #endStats b{display:block;color:var(--ink);font-size:17px;margin-top:2px}
@@ -116,45 +113,45 @@ button.ghost{
 <div id="app">
   <div id="top">
     <button id="mute" aria-label="صوت">🔊</button>
-    <div id="clockWrap"><div id="clockBar"></div><div id="clockTxt">30.0</div></div>
+    <div id="clockWrap"><div id="clockBar"></div><div id="clockTxt">60.0</div></div>
   </div>
 
-  <div id="say">استعد… ٣٠ ثانية بس وخلاص</div>
+  <div id="say">استعد… مفيش أدوار، الاتنين بيلعبوا مع بعض</div>
 
-  <div class="strip"><span class="who">اللاعب الدولي 🌍</span><span class="taken" id="aiTaken"></span></div>
+  <div class="strip"><span class="live"></span><span class="who">اللاعب الدولي 🌍 بيلعب دلوقتي</span><span class="taken" id="aiTaken"></span><b id="aiCaps">0</b></div>
 
   <div id="boardWrap"><div id="board"></div></div>
 
-  <div class="strip"><span class="who">إنت</span><span style="font-size:12px">— أكلت</span><b id="myCaps">0</b><span class="taken" id="meTaken"></span></div>
+  <div class="strip"><span class="who">إنت — أكلت</span><b id="myCaps">0</b><span class="taken" id="meTaken"></span></div>
 
   <div id="foot">
     <div id="stats">
-      <span>نقلات: <b id="stMoves">0</b></span>
+      <span>نقلاتك: <b id="stMoves">0</b></span>
       <span>أكل: <b id="stCaps">0</b></span>
       <span>أحسن: <b id="stBest">0</b></span>
     </div>
-    <div id="tagline">🎯 اللي ياكل الشاه يكسب<br><span style="opacity:.7">مفيش كش ملك ولا كلام من ده</span></div>
+    <div id="tagline">⚡ الاتنين بيحركوا في نفس الوقت<br><span style="opacity:.7">اللي ياكل الشاه يكسب — مفيش كش ملك</span></div>
   </div>
 </div>
 
-<!-- ================= INTRO ================= -->
+<!-- INTRO -->
 <div class="overlay" id="intro">
   <div class="card">
-    <div class="big">♟️😂</div>
-    <h1>شطرنج ٣٠ ثانية</h1>
-    <p class="sub">اللعبة اللي بتاخد ساعة… في نص دقيقة.<br>زي اللاعبين الدوليين في الريل بالظبط.</p>
+    <div class="big">⚡♟️</div>
+    <h1>شطرنج لحظي</h1>
+    <p class="sub">زي الريل بالظبط: مفيش أدوار.<br>إنت بتلعب… وهو بيلعب في نفس اللحظة.</p>
     <div class="rules">
-      <b>١.</b> عندك <b>٣٠ ثانية</b> بس للماتش كله.<br>
-      <b>٢.</b> مفيش وقت تفكر — لو سكتت ٣ ثواني هحركلك أنا وأهزقك.<br>
-      <b>٣.</b> كل أكلة تتحسبلك.. والساعة مش بتقف لحد 🕐<br>
-      <b>٤.</b> مفيش كش ملك ولا كلام من ده. اللي ياكل <b>الشاه</b> يكسب.
+      <b>١.</b> مفيش دورك ودور غيرك — <b>حرّك في أي وقت</b>.<br>
+      <b>٢.</b> كل قطعة ليها <b>وقت راحة</b> بعد ما تتحرك (الشريط الأصفر تحت المربع).<br>
+      <b>٣.</b> اللي ياكل <b>الشاه</b> يكسب فورًا. مفيش كش ملك.<br>
+      <b>٤.</b> الماتش <b>٦٠ ثانية</b> بالظبط — لو خلص الوقت، اللي أكل أكتر يكسب.
     </div>
-    <button class="main" id="startBtn">يلا بينا 🏁</button>
-    <div class="tag">دوس على القطعة، وبعدها دوس على المربع</div>
+    <button class="main" id="startBtn">يلا بينا ⚡</button>
+    <div class="tag">دوس على القطعة، وبعدها على المربع — بسرعة</div>
   </div>
 </div>
 
-<!-- ================= END ================= -->
+<!-- END -->
 <div class="overlay hidden" id="end">
   <div class="card">
     <div class="big" id="endEmoji">🏆</div>
@@ -174,24 +171,32 @@ button.ghost{
 <script>
 const GLYPH={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
 const START="rnbqkbnrpppppppp................................PPPPPPPPRNBQKBNR";
-const TOTAL=30000, IDLE_LIMIT=3000;
+const TOTAL=60000;
+const CD={p:340,n:430,b:500,r:540,q:640,k:720};   // ms of rest after a piece moves
+const VAL={p:1,n:3,b:3,r:5,q:9,k:1000};
 
 const CM={
-  playerCap:["أكل! ومفيش وقت تحتفل 🍽️","خدها منك يا معلم 💥","الشاه بتترعش 😬","ده مش أكل، ده سرقة 🥷","أكل! استمر 🔥"],
-  aiCap:["اللاعب الدولي أكل حاجة 🌍😂","آه.. دي وجعت 🤕","خدت القطعة وإنت بتفكر 😴","ما تقلقش، هو مش فاهم هو بيعمل إيه","ده رد عشوائي بس شكله محترف"],
-  idle:["مش عارف تلعب؟ خد دي وأنا مشغول 😤","٣ ثواني سكوت.. حركتلك أنا 🫡","فكرت كتير يا نجم، حركتلك","اللاعبين الدوليين مش بيسكتوا كده 😂"],
-  illegal:["مش كده يا بطل 🙄","القطعة دي مش بتمشي كده","إيه ده؟ 🤨","دي نقلة من لعبة تانية"],
-  random:["اللاعب الدولي بيلعب عشوائي وبيعملك فيها شغل 😎","الشطرنج مش محتاج تفكير، محتاج نت سريع ⚡","لو فكرت ثانية هتخسر ⏱️","اللاعب الدولي مش بيفكر.. بيهز إيده بس","دي مش شطرنج، دي تمرين قلب 🫀","القطعة اللي تطير مش بترجع 🪂"],
-  start:["يلا! حرّك بسرعة 🏁","٣٠ ثانية.. يلا 🔥","ابدأ قبل ما يفكر 🤣"]
+  playerCap:["أكل! 🔥","خدها منك يا معلم 😎","سرعة إيد صح ⚡","ده مش أكل ده سرقة 🥷","+1 ليك.. كمّل"],
+  aiCap:["خد القطعة وإنت مش واخد بالك 😴","اللاعب الدولي مش بيهزّر 🌍","آه دي وجعت 🤕","خد بالك من قطعك يا نجم","هو بيلعب وإنت بتتفرج 😂"],
+  cool:["القطعة دي لسه بتتنفس 🫁","استنى نص ثانية بس","مش كل حاجة بالسرعة ⏳"],
+  illegal:["مش كده يا بطل 🙄","القطعة دي مش بتمشي كده","إيه ده؟ 🤨"],
+  danger:["⚠️ شاهك في خطر! حرّكه حالًا","⚠️ شاهك هيتاكل! اتحرك","⚠️ ركز في شاهك!"],
+  target:["🎯 شاهه مكشوف! اضرب","🎯 الشاه قدامك! خدها"],
+  random:["مفيش أدوار هنا.. اللي يسبق يكسب ⚡","ده شطرنج رياضة مش شطرنج قعدة 🏃","عينك على شاهك.. وشاف شاهه 👀","الاتنين بيلعبوا في نفس الوقت، زي الريل 😂","الشطرنج مش محتاج تفكير، محتاج إيد سريعة"],
+  start:["يلا! الاتنين بيلعبوا دلوقتي ⚡","مفيش دورك.. حرّك 🔥","ابدأ قبل ما ياخد قطعك"]
 };
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
-const S={started:false,board:[],sel:-1,hints:new Set(),last:[],turn:'w',running:false,timeLeft:TOTAL,
-  lastTs:0,idleAt:0,moves:0,aiMoves:0,caps:0,takenByMe:[],takenByAi:[],lastSayAt:0,paused:false,startedAt:0};
+const S={board:[],ready:new Array(64).fill(0),sel:-1,hints:new Set(),last:[],aiLast:[],
+  running:false,started:false,timeLeft:TOTAL,lastTs:0,paused:false,
+  moves:0,caps:0,aiCaps:0,takenByMe:[],takenByAi:[],
+  aiNext:0,lastSayAt:0,wasDanger:false,wasTarget:false,raf:0};
 
 const boardEl=document.getElementById('board');
 const sqEls=[];
-for(let i=0;i<64;i++){const d=document.createElement('div');d.className='sq';d.dataset.i=i;boardEl.appendChild(d);sqEls.push(d);}
+for(let i=0;i<64;i++){const d=document.createElement('div');d.className='sq';d.dataset.i=i;
+  const bar=document.createElement('div');bar.className='cd';d.appendChild(bar);
+  boardEl.appendChild(d);sqEls.push(d);}
 
 /* ---------- audio ---------- */
 let AC=null,muted=false;
@@ -210,7 +215,7 @@ function beep(freq,dur,vol,type){
 }
 function jingle(good){
   const notes=good?[523,659,784,1046]:[440,392,330,247];
-  notes.forEach((f,k)=>setTimeout(()=>beep(f,0.14,0.12,'triangle'),k*130));
+  notes.forEach((f,k)=>setTimeout(()=>beep(f,0.14,0.12,'triangle'),k*120));
 }
 function vib(p){try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}}
 
@@ -218,7 +223,7 @@ function vib(p){try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}}
 const inb=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
 function say(t){const el=document.getElementById('say');el.textContent=t;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');S.lastSayAt=performance.now();}
 function flash(i){const el=sqEls[i];el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),420);}
-
+function shakeSq(i){const el=sqEls[i];el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),320);}
 function burst(i){
   const wrap=document.getElementById('boardWrap');
   const r=sqEls[i].getBoundingClientRect(), w=wrap.getBoundingClientRect();
@@ -233,8 +238,9 @@ function burst(i){
     setTimeout(()=>s.remove(),950);
   }
 }
+const cheb=(a,b)=>Math.max(Math.abs((a>>3)-(b>>3)),Math.abs((a&7)-(b&7)));
 
-/* ---------- move generation (no check rules: king capture wins) ---------- */
+/* ---------- moves ---------- */
 function genMoves(i){
   const bd=S.board,p=bd[i];
   if(!p)return [];
@@ -278,8 +284,17 @@ function genMoves(i){
   }
   return out;
 }
-
-/* ---------- render ---------- */
+function allMoves(lower){
+  const out=[];
+  for(let i=0;i<64;i++){
+    const p=S.board[i];
+    if(!p)continue;
+    const white=p===p.toUpperCase();
+    if((lower==='b')===white)continue;
+    for(const j of genMoves(i))out.push([i,j]);
+  }
+  return out;
+}
 function attackedBy(target,lowerColor){
   for(let i=0;i<64;i++){
     const p=S.board[i];
@@ -290,55 +305,105 @@ function attackedBy(target,lowerColor){
   }
   return false;
 }
+
+/* ---------- render ---------- */
+function pieceSpan(el){
+  let s=el.querySelector('.p');
+  if(!s){s=document.createElement('span');s.className='p';el.insertBefore(s,el.firstChild);}
+  return s;
+}
 function threats(){
   const wk=S.board.indexOf('K'), bk=S.board.indexOf('k');
   const wDanger = wk>=0 && attackedBy(wk,'b');
   const bTarget = bk>=0 && attackedBy(bk,'w');
-  if(bTarget&&!S.wasTarget&&S.running){say('🎯 الشاه بتاعه في متناولك! اضرب');beep(880,0.06,0.08,'sine');}
-  else if(wDanger&&!S.wasDanger&&S.running){say('⚠️ شاهك في خطر! اجرى');beep(220,0.1,0.1,'sawtooth');vib(30);}
+  if(bTarget&&!S.wasTarget&&S.running){say(pick(CM.target));beep(900,0.06,0.08,'sine');}
+  else if(wDanger&&!S.wasDanger&&S.running){say(pick(CM.danger));beep(220,0.12,0.1,'sawtooth');vib([30,40,30]);}
   S.wasDanger=wDanger;S.wasTarget=bTarget;
   return {wk,bk,wDanger,bTarget};
 }
-
 function render(){
+  if(S.sel>=0)S.hints=new Set(genMoves(S.sel));
   const th=S.running?threats():{wk:-1,bk:-1};
   for(let i=0;i<64;i++){
     const el=sqEls[i],p=S.board[i],r=i>>3,c=i&7;
     el.className='sq '+(((r+c)%2)?'d':'l');
     if(S.last[0]===i||S.last[1]===i)el.classList.add('last');
+    if(S.aiLast[0]===i||S.aiLast[1]===i)el.classList.add('ailast');
     if(S.sel===i)el.classList.add('sel');
     if(S.hints.has(i)){el.classList.add('hint');if(p)el.classList.add('cap');}
     if(i===th.wk&&th.wDanger)el.classList.add('danger');
     if(i===th.bk&&th.bTarget)el.classList.add('target');
-    el.textContent='';
-    if(p){
-      const sp=document.createElement('span');
-      sp.className='p';sp.textContent=GLYPH[p.toLowerCase()];
-      el.appendChild(sp);
-      el.classList.add(p===p.toUpperCase()?'w':'b');
-    }
+    const sp=pieceSpan(el);
+    sp.textContent=p?GLYPH[p.toLowerCase()]:'';
+    if(p)el.classList.add(p===p.toUpperCase()?'w':'b');
   }
 }
-
 function updateHUD(){
-  const pct=Math.max(0,S.timeLeft/TOTAL*100);
-  const bar=document.getElementById('clockBar');
-  bar.style.width=pct+'%';
-  const sec=Math.max(0,S.timeLeft/1000);
-  const txt=document.getElementById('clockTxt');
-  txt.textContent=sec.toFixed(1);
-  txt.style.color = sec<=6 ? '#fff' : '#2a1400';
   document.getElementById('stMoves').textContent=S.moves;
   document.getElementById('stCaps').textContent=S.caps;
   document.getElementById('stBest').textContent=best();
   document.getElementById('myCaps').textContent=S.caps;
+  document.getElementById('aiCaps').textContent=S.aiCaps;
   document.getElementById('meTaken').textContent=S.takenByMe.map(x=>GLYPH[x.toLowerCase()]).join('');
   document.getElementById('aiTaken').textContent=S.takenByAi.map(x=>GLYPH[x.toLowerCase()]).join('');
+}
+function updateClock(){
+  const sec=Math.max(0,S.timeLeft/1000);
+  document.getElementById('clockBar').style.width=Math.max(0,S.timeLeft/TOTAL*100)+'%';
+  const txt=document.getElementById('clockTxt');
+  txt.textContent=sec.toFixed(1);
+  txt.style.color=sec<=8?'#fff':'#2a1400';
+}
+function updateCooldowns(now){
+  for(let i=0;i<64;i++){
+    const p=S.board[i];
+    if(!p)continue;
+    const el=sqEls[i],bar=el.querySelector('.cd');
+    const rem=S.ready[i]-now;
+    if(rem>0){
+      const cd=CD[p.toLowerCase()]||400;
+      if(!el.classList.contains('cool'))el.classList.add('cool');
+      bar.style.transform='scaleX('+Math.max(0,Math.min(1,rem/cd))+')';
+    }else if(el.classList.contains('cool')){
+      el.classList.remove('cool');
+      bar.style.transform='scaleX(0)';
+    }
+  }
 }
 function best(){try{return +(localStorage.getItem('c30best')||0);}catch(e){return 0;}}
 function setBest(v){try{if(v>best())localStorage.setItem('c30best',v);}catch(e){}}
 
-/* ---------- input ---------- */
+/* ---------- moves ---------- */
+function doMove(from,to,byPlayer){
+  const piece=S.board[from],target=S.board[to];
+  if(!piece)return;
+  const type=piece.toLowerCase();
+  S.board[to]=piece;S.board[from]='';
+  const row=to>>3;
+  if(type==='p'&&(row===0||row===7))S.board[to]=byPlayer?'Q':'q';
+  const now=performance.now();
+  S.ready[to]=now+(CD[type]||400);
+  S.ready[from]=0;
+  if(byPlayer){S.last=[from,to];S.moves++;}else{S.aiLast=[from,to];}
+  S.sel=-1;S.hints=new Set();
+  if(target){
+    flash(to);burst(to);
+    if(byPlayer){
+      S.caps++;S.takenByMe.push(target);
+      beep(800,0.07,0.12,'square');vib(15);say(pick(CM.playerCap));
+    }else{
+      S.aiCaps++;S.takenByAi.push(target);
+      beep(160,0.13,0.16,'sawtooth');vib([25,40,25]);say(pick(CM.aiCap));
+    }
+  }else{
+    beep(byPlayer?470:300,0.022,byPlayer?0.04:0.025,'sine');
+  }
+  render();updateHUD();
+  if(target==='k'){end('win');return;}
+  if(target==='K'){end('lose');return;}
+}
+
+/* ---------- player input ---------- */
 boardEl.addEventListener('click',e=>{
   const el=e.target.closest('.sq');
   if(!el)return;
@@ -347,160 +412,150 @@ boardEl.addEventListener('click',e=>{
 document.addEventListener('contextmenu',e=>e.preventDefault());
 
 function tap(i){
-  if(!S.running||S.turn!=='w'||S.paused)return;
-  if(!S.started){S.started=true;S.lastTs=performance.now();}
-  S.idleAt=performance.now();
+  if(!S.running||S.paused)return;
+  if(!S.started){S.started=true;S.lastTs=performance.now();S.aiNext=performance.now()+900;say(pick(CM.start));}
+  const now=performance.now();
   const p=S.board[i];
-  if(S.sel>=0&&S.hints.has(i)){doMove(S.sel,i,true);return;}
+  if(S.sel>=0&&S.hints.has(i)){
+    const from=S.sel;
+    if(S.ready[from]>now){
+      shakeSq(from);say(pick(CM.cool));beep(180,0.05,0.05,'sine');
+      return;
+    }
+    doMove(from,i,true);
+    return;
+  }
   if(p&&p===p.toUpperCase()){
-    S.sel=i;S.hints=new Set(genMoves(i));render();beep(560,0.03,0.05,'sine');return;
+    S.sel=i;render();beep(560,0.03,0.05,'sine');
+    if(S.ready[i]>now){/* still selectable, bar shows the wait */}
+    return;
   }
   if(S.sel>=0){
-    const hadPiece=!!p;
+    const had=!!p;
     S.sel=-1;S.hints=new Set();render();
-    if(hadPiece)say(pick(CM.illegal));
+    if(had)say(pick(CM.illegal));
   }
 }
 
-/* ---------- moves ---------- */
-function doMove(from,to,byPlayer){
-  const piece=S.board[from],target=S.board[to];
-  S.board[to]=piece;S.board[from]='';
-  if(piece.toLowerCase()==='p'&&((to>>3)===0||(to>>3)===7))S.board[to]=byPlayer?'Q':'q';
-  S.last=[from,to];S.sel=-1;S.hints=new Set();
-  if(byPlayer)S.moves++;else S.aiMoves++;
-  if(target){
-    flash(to);burst(to);
-    if(byPlayer){
-      S.caps++;S.takenByMe.push(target);
-      beep(780,0.07,0.12,'square');vib(18);say(pick(CM.playerCap));
-    }else{
-      S.takenByAi.push(target);
-      beep(170,0.13,0.16,'sawtooth');vib([25,40,25]);say(pick(CM.aiCap));
-    }
-  }else if(byPlayer){
-    beep(430,0.025,0.035,'sine');
+/* ---------- computer ---------- */
+function chooseAi(avail){
+  const wk=S.board.indexOf('K'),bk=S.board.indexOf('k');
+  // ١) شاهك مكشوف؟ خده فورًا
+  const kc=avail.find(m=>S.board[m[1]]==='K');
+  if(kc)return kc;
+  // ٢) شاهه في خطر؟ دافع عنه (بس مش دايماً)
+  if(bk>=0&&attackedBy(bk,'w')&&Math.random()<0.8){
+    const esc=avail.filter(m=>m[0]===bk&&!attackedBy(m[1],'w'));
+    if(esc.length)return pick(esc);
+    const caps=avail.filter(m=>S.board[m[1]]);
+    if(caps.length)return caps.sort((a,b)=>VAL[S.board[b[1]].toLowerCase()]-VAL[S.board[a[1]].toLowerCase()])[0];
   }
-  render();updateHUD();
-  if(target==='k'){end('win');return;}
-  if(target==='K'){end('lose');return;}
-  if(byPlayer){
-    S.turn='b';
-    setTimeout(aiPlay,190+Math.random()*170);
-  }else{
-    S.turn='w';S.idleAt=performance.now();
-    if(playerMoves().length===0){end('stuck');}
+  // ٣) شاهه في أمان؟ يفضل في بيته مش بيتنطط في الرقعة
+  if(bk>=0&&!attackedBy(bk,'w')){
+    const noKing=avail.filter(m=>m[0]!==bk);
+    if(noKing.length)avail=noKing;
   }
+  if(Math.random()<0.18)return pick(avail);
+  let bestMove=null,bestSc=-1e9;
+  for(const [f,t] of avail){
+    const target=S.board[t];
+    let sc=Math.random()*4;
+    if(target)sc+=VAL[target.toLowerCase()]*12;
+    if(wk>=0)sc+=(7-cheb(t,wk))*0.9;
+    if(Math.random()<0.5&&attackedBy(t,'w'))sc-=12;
+    if(t===bk&&attackedBy(t,'w'))sc-=25;
+    if(sc>bestSc){bestSc=sc;bestMove=[f,t];}
+  }
+  return bestMove||pick(avail);
 }
-
-function playerMoves(){
-  const out=[];
-  for(let i=0;i<64;i++){
-    const p=S.board[i];
-    if(p&&p===p.toUpperCase())for(const j of genMoves(i))out.push([i,j]);
-  }
-  return out;
-}
-
-function aiPlay(){
-  if(!S.running)return;
-  const moves=[];
-  for(let i=0;i<64;i++){
-    const p=S.board[i];
-    if(p&&p===p.toLowerCase())for(const j of genMoves(i))moves.push([i,j]);
-  }
-  if(!moves.length){end('aistuck');return;}
-  const kingCap=moves.find(m=>S.board[m[1]]==='K');
-  let mv;
-  if(kingCap)mv=kingCap;
-  else{
-    const caps=moves.filter(m=>S.board[m[1]]);
-    mv=(caps.length&&Math.random()<0.55)?pick(caps):pick(moves);
-  }
+function aiStep(now){
+  if(now<S.aiNext)return;
+  const avail=allMoves('b').filter(m=>S.ready[m[0]]<=now);
+  if(!avail.length){S.aiNext=now+150;return;}
+  const mv=chooseAi(avail);
   doMove(mv[0],mv[1],false);
+  S.aiNext=now+900+Math.random()*700;
 }
 
-function autoPlay(){
-  if(!S.started){S.started=true;S.lastTs=performance.now();}
-  const moves=playerMoves();
-  if(!moves.length){end('stuck');return;}
-  const caps=moves.filter(m=>S.board[m[1]]);
-  const mv=(caps.length&&Math.random()<0.5)?pick(caps):pick(moves);
-  say(pick(CM.idle));
-  doMove(mv[0],mv[1],true);
-}
-
-/* ---------- clock ---------- */
-let loopId=null;
-function tick(){
+/* ---------- loop ---------- */
+function loop(){
   if(!S.running)return;
   const now=performance.now();
-  if(S.paused||!S.started){S.lastTs=now;return;}
-  const dt=now-S.lastTs;S.lastTs=now;
-  S.timeLeft-=dt;
-  if(S.timeLeft<=0){S.timeLeft=0;updateHUD();end('time');return;}
-  updateHUD();
-  if(S.turn==='w'&&now-S.idleAt>IDLE_LIMIT&&S.sel<0)autoPlay();
-  else if(now-S.lastSayAt>3800&&S.turn==='w')say(pick(CM.random));
+  if(S.paused||!S.started){
+    S.lastTs=now;
+  }else{
+    const dt=now-S.lastTs;S.lastTs=now;
+    S.timeLeft-=dt;
+    if(S.timeLeft<=0){S.timeLeft=0;updateClock();end('time');return;}
+    updateClock();
+    aiStep(now);
+    updateCooldowns(now);
+    if(now-S.lastSayAt>4500&&Math.random()<0.02)say(pick(CM.random));
+  }
+  S.raf=requestAnimationFrame(loop);
 }
 document.addEventListener('visibilitychange',()=>{S.paused=document.hidden;});
 
 /* ---------- flow ---------- */
 function resetGame(){
-  S.board=START.split('').map(ch=>ch==='.'?'':ch);S.sel=-1;S.hints=new Set();S.last=[];
-  S.turn='w';S.timeLeft=TOTAL;S.moves=0;S.aiMoves=0;S.caps=0;
-  S.takenByMe=[];S.takenByAi=[];S.paused=false;S.lastSayAt=0;S.wasDanger=false;S.wasTarget=false;S.started=false;
-  render();updateHUD();
+  S.board=START.split('').map(ch=>ch==='.'?'':ch);
+  S.ready=new Array(64).fill(0);
+  S.sel=-1;S.hints=new Set();S.last=[];S.aiLast=[];
+  S.started=false;S.paused=false;S.timeLeft=TOTAL;
+  S.moves=0;S.caps=0;S.aiCaps=0;S.takenByMe=[];S.takenByAi=[];
+  S.wasDanger=false;S.wasTarget=false;S.lastSayAt=0;S.aiNext=0;
+  render();updateHUD();updateClock();
 }
-
 function startGame(){
   ensureAudio();
   resetGame();
   document.getElementById('intro').classList.add('hidden');
   document.getElementById('end').classList.add('hidden');
-  S.running=true;S.started=false;
-  S.lastTs=performance.now();S.idleAt=performance.now();S.startedAt=performance.now();
-  say(pick(CM.start));
+  S.running=true;
+  S.lastTs=performance.now();S.aiNext=performance.now()+900;
+  say('حرّك في أي وقت ⚡ الاتنين بيلعبوا مع بعض');
   beep(660,0.06,0.1,'triangle');
-  clearInterval(loopId);
-  loopId=setInterval(tick,80);
+  cancelAnimationFrame(S.raf);
+  S.raf=requestAnimationFrame(loop);
 }
-
 function end(kind){
   if(!S.running)return;
   S.running=false;
-  clearInterval(loopId);
+  cancelAnimationFrame(S.raf);
   const left=Math.max(0,Math.round(S.timeLeft/1000));
-  const score=S.caps*10+left;
-  setBest(score);
-  const E=document.getElementById('endEmoji'),T=document.getElementById('endTitle'),
-        L=document.getElementById('endLine'),R=document.getElementById('rating');
+  const used=Math.round((TOTAL-S.timeLeft)/1000);
+  setBest(S.caps*10+left);
   let emoji='🏆',title='',line='',rating='';
   if(kind==='win'){
     emoji='🏆';title='كسبت! الشاه وقعت';
-    line='أكلت الشاه وفاضلك '+left+' ثانية. ده مش شطرنج، ده سرعة نت 😎';
-    rating=left>8?'لاعب دولي رسمي 🌍':'لاعب محلي.. بس سريع ⚡';
+    line='أكلت الشاه بعد '+used+' ثانية من اللعب المتزامن. ده مش شطرنج، ده تحدي سرعة 😎';
+    rating=left>30?'أسطورة سرعة 🏆':'لاعب دولي رسمي 🌍';
     jingle(true);vib([40,60,40,60,80]);
   }else if(kind==='lose'){
-    emoji='😭';title='الشاه بتاعتك اتاكلت';
-    line='اللاعب الدولي شافك جاي. طبعاً هو مش شايف حاجة، هو بيلعب عشوائي 😂';
-    rating=S.caps>=3?'مش بطال.. بس محترم':'مبتدئ في الشارع';
+    emoji='😭';title='الشاه بتاعتك راحت';
+    line='هو كان بيلعب وإنت بتفكر. في اللعبة دي مفيش وقت تفكر 😂';
+    rating=S.caps>=4?'مش بطال.. بس محترم':'مبتدئ في الشارع';
     jingle(false);vib([80,50,80]);
-  }else if(kind==='time'){
-    emoji='⏰';title='خلص الوقت';
-    line='٣٠ ثانية خلصوا وإنت بتفكر في أول نقلة. الشطرنج مش للتفكير يا معلم 😴';
-    rating=S.caps>=3?'كان قريب.. بس لأ':'محضر خير بس';
-    jingle(false);vib([80,50,80]);
-  }else if(kind==='stuck'){
-    emoji='🤐';title='مفيش نقلة';
-    line='كل قطعك اتقفلت. حتى اللاعب الدولي مش عارف يعمل إيه 😅';
-    rating='محاصر';jingle(false);
   }else{
-    emoji='🤣';title='اللاعب الدولي اتشل';
-    line='ملقاش نقلة يلعبها. فوز تقني يا معلم، اتحسبلك 🏅';
-    rating='فايز بالغياب';jingle(true);
+    if(S.caps>S.aiCaps){
+      emoji='🥊';title='خلص الوقت.. وكسبت بالنقاط';
+      line='أكلت '+S.caps+' وهو أكل '+S.aiCaps+'. قرار الحكام ليك يا بطل.';
+      rating='كسبت بالنقاط 🥊';jingle(true);
+    }else if(S.caps<S.aiCaps){
+      emoji='⏰';title='خلص الوقت.. وخسرت بالنقاط';
+      line='أكلت '+S.caps+' وهو أكل '+S.aiCaps+'. الشاه كانت لسه واقفة، بس النتيجة مش ليك.';
+      rating='محتاج سرعة أكتر ⏱️';jingle(false);
+    }else{
+      emoji='🤝';title='تعادل.. ومحدش كسب';
+      line='الاتنين أكلوا '+S.caps+'. زي ماتشات الحبايب كده 🤝';
+      rating='تعادل عادل';
+    }
+    vib([60,40,60]);
   }
-  E.textContent=emoji;T.textContent=title;L.textContent=line;R.textContent=rating;
+  document.getElementById('endEmoji').textContent=emoji;
+  document.getElementById('endTitle').textContent=title;
+  document.getElementById('endLine').textContent=line;
+  document.getElementById('rating').textContent=rating;
   document.getElementById('eMoves').textContent=S.moves;
   document.getElementById('eCaps').textContent=S.caps;
   document.getElementById('eTime').textContent=left+'ث';
@@ -517,19 +572,16 @@ document.getElementById('mute').addEventListener('click',e=>{
 });
 document.getElementById('shareBtn').addEventListener('click',async()=>{
   const url=location.href.split('?')[0];
-  const txt='شطرنج ٣٠ ثانية ♟️😂 جرب تكسب اللاعب الدولي: '+url;
+  const txt='شطرنج لحظي ⚡♟️ مفيش أدوار — جرب تكسب اللاعب الدولي: '+url;
   try{
-    if(navigator.share){await navigator.share({title:'شطرنج ٣٠ ثانية',text:txt,url});}
+    if(navigator.share){await navigator.share({title:'شطرنج لحظي',text:txt,url});}
     else{await navigator.clipboard.writeText(txt);alert('اتنسخ اللينك ✅');}
   }catch(e){}
 });
 
-/* ---------- boot ---------- */
 resetGame();
 if('serviceWorker' in navigator&&location.protocol==='https:'){
-  window.addEventListener('load',()=>{
-    navigator.serviceWorker.register('sw.js').catch(()=>{});
-  });
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
 }
 </script>
 </body>

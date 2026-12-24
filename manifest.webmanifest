@@ -1,7 +1,7 @@
 {
-  "name": "شطرنج ٣٠ ثانية",
-  "short_name": "شطرنج ٣٠",
-  "description": "شطرنج بس في ٣٠ ثانية. اللي ياكل الشاه يكسب.",
+  "name": "شطرنج لحظي",
+  "short_name": "شطرنج لحظي",
+  "description": "شطرنج من غير أدوار — الاتنين بيلعبوا في نفس الوقت. اللي ياكل الشاه يكسب.",
   "start_url": "./",
   "display": "standalone",
   "orientation": "portrait",
